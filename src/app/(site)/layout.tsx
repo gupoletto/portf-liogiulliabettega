@@ -6,7 +6,7 @@ import { Header } from "@/components/site/header";
 import { Preloader } from "@/components/site/preloader";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { getContent } from "@/lib/content/store";
-import { plain } from "@/lib/utils";
+import { plain, whatsappLink } from "@/lib/utils";
 
 function siteUrl() {
   const host = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -68,6 +68,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         logo={identity.logo}
         nav={nav}
         socials={socials}
+        contactHref={whatsappLink(contact.whatsapp, contact.whatsappMessage)}
       />
       <main>{children}</main>
       <Contact

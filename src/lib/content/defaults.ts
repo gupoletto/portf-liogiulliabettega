@@ -196,7 +196,7 @@ export const defaultContent: SiteContent = {
   archive: {
     enabled: true,
     title: "Arquivo",
-    intro: "Frames soltos, sem ordem nem legenda. Role para atravessar o filme.",
+    intro: "Frames soltos, sem ordem nem legenda — um respiro entre um projeto e outro.",
     images: archiveKeys.map(([key, alt]) => ({ ...media(key, alt), id: `archive-${key}` })),
   },
   about: {

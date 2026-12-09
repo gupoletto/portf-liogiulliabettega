@@ -20,7 +20,9 @@ const code = Geist_Mono({
 });
 
 export const viewport: Viewport = {
+  // começa escuro (preloader); depois acompanha o tom de cada seção
   themeColor: "#121110",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

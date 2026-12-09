@@ -57,7 +57,7 @@ export function Preloader({ name, role }: { name: string; role: string }) {
           key="preloader"
           role="status"
           aria-label="Carregando"
-          className="fixed inset-0 z-[80] flex flex-col justify-between bg-ink p-[var(--gutter)] text-paper"
+          className="fixed inset-0 z-[80] flex flex-col justify-between bg-ink px-[var(--gutter)] pb-[calc(var(--gutter)+var(--safe-bottom))] pt-[calc(var(--gutter)+var(--safe-top))] text-paper"
           initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
           animate={phase === "leaving" ? { clipPath: "inset(0% 0% 100% 0%)" } : undefined}
           transition={{ duration: 1.1, ease: QUART, delay: 0.25 }}

@@ -37,6 +37,7 @@ function frameSize(w: number, h: number) {
  */
 export function Hero({ name, role, location, caption, images }: Props) {
   const ref = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const introDone = useIntroDone();
   const [viewport, setViewport] = useState({ w: 1440, h: 900 });
@@ -45,18 +46,21 @@ export function Hero({ name, role, location, caption, images }: Props) {
   const [first, ...rest] = name.trim().split(/\s+/);
   const last = rest.join(" ");
 
-  // dimensões da janela como motion values, para os transforms se recalcularem
+  // Dimensões do palco (100svh) como motion values, para os transforms se recalcularem.
+  // Medir o palco, e não a janela, evita saltos quando a barra do navegador do celular encolhe.
   const vw = useMotionValue(viewport.w);
   const vh = useMotionValue(viewport.h);
   useEffect(() => {
-    const update = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
-      vw.set(window.innerWidth);
-      vh.set(window.innerHeight);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setViewport({ w: width, h: height });
+      vw.set(width);
+      vh.set(height);
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, [vw, vh]);
 
   // Troca de foto no visor
@@ -103,11 +107,10 @@ export function Hero({ name, role, location, caption, images }: Props) {
       id="topo"
       ref={ref}
       data-tone="light"
-      className="relative"
-      style={{ height: reduce ? "100svh" : "235svh" }}
+      className={reduce ? "relative h-svh" : "relative h-[200svh] md:h-[235svh]"}
     >
       {/* fundo próprio: o sticky isola o mix-blend do nome */}
-      <div className="sticky top-0 h-svh overflow-hidden bg-bg">
+      <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden bg-bg">
         {/* Visor com as fotos */}
         <motion.div
           className="absolute left-1/2 top-1/2 z-10 overflow-hidden bg-ink"
@@ -141,7 +144,7 @@ export function Hero({ name, role, location, caption, images }: Props) {
           </motion.div>
           <motion.div className="absolute inset-0 z-10 bg-gradient-to-t from-black to-transparent" style={{ opacity: shade }} />
           <motion.p
-            className="absolute bottom-[var(--gutter)] left-[var(--gutter)] z-20 max-w-[18ch] font-serif text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.95] text-paper"
+            className="absolute bottom-[calc(var(--gutter)+var(--safe-bottom))] left-[var(--gutter)] z-20 max-w-[18ch] font-serif text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.95] text-paper"
             style={{ opacity: captionOpacity, y: captionY }}
           >
             {caption}
@@ -204,7 +207,7 @@ export function Hero({ name, role, location, caption, images }: Props) {
 
         {/* Rodapé da abertura */}
         <motion.div
-          className="absolute inset-x-0 bottom-0 z-30 grid grid-cols-2 items-end px-[var(--gutter)] pb-5 md:grid-cols-3"
+          className="absolute inset-x-0 bottom-0 z-30 grid grid-cols-2 items-end px-[var(--gutter)] pb-[calc(1.25rem+var(--safe-bottom))] md:grid-cols-3"
           style={{ opacity: chromeOpacity }}
         >
           <motion.span

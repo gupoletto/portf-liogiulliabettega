@@ -9,7 +9,8 @@ const MAX_BYTES_UNTOUCHED = 4 * 1024 * 1024;
 const WEB_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
-export const ACCEPT = [...WEB_IMAGE_TYPES, "image/heic", "image/heif", ...VIDEO_TYPES].join(",");
+// sem HEIC na lista: assim o iPhone converte as fotos para JPG ao enviar
+export const ACCEPT = [...WEB_IMAGE_TYPES, ...VIDEO_TYPES].join(",");
 
 type Progress = (percent: number) => void;
 

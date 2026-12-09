@@ -127,7 +127,8 @@ export function Dropzone({ onFiles, multiple = true, children }: { onFiles: (fil
         over ? "border-ink bg-ink/5" : "border-ink/15",
       )}
     >
-      <p className="font-serif text-2xl">Arraste {multiple ? "fotos ou vídeos" : "uma foto"} aqui</p>
+      <p className="font-serif text-2xl pointer-coarse:hidden">Arraste {multiple ? "fotos ou vídeos" : "uma foto"} aqui</p>
+      <p className="hidden font-serif text-2xl pointer-coarse:block">Envie {multiple ? "fotos ou vídeos" : "uma foto"} do celular</p>
       <p className="text-[0.8rem] text-ink/50">JPG, PNG, WebP, GIF, MP4 ou WebM. Fotos grandes são otimizadas automaticamente.</p>
       <Button variant="primary" onClick={() => inputRef.current?.click()}>
         Escolher arquivos
@@ -226,13 +227,13 @@ export function MediaPicker({
             transition={{ type: "spring", stiffness: 380, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <header className="flex items-center justify-between gap-4 border-b border-ink/10 px-6 py-4">
+            <header className="flex items-center justify-between gap-2 border-b border-ink/10 px-4 py-3 md:px-6 md:py-4">
               <Segmented
                 label=""
                 value={tab}
                 onChange={setTab}
                 options={[
-                  { value: "upload", label: "Enviar do computador" },
+                  { value: "upload", label: "Enviar arquivos" },
                   { value: "library", label: "Biblioteca" },
                 ]}
               />
@@ -241,7 +242,7 @@ export function MediaPicker({
               </Button>
             </header>
 
-            <div className="flex-1 overflow-y-auto p-6" data-lenis-prevent>
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-6" data-lenis-prevent>
               {tab === "upload" ? (
                 <div className="space-y-4">
                   <Dropzone onFiles={handleFiles} multiple={multiple} />
@@ -281,7 +282,7 @@ export function MediaPicker({
             </div>
 
             {tab === "library" && (
-              <footer className="flex items-center justify-between gap-4 border-t border-ink/10 px-6 py-4">
+              <footer className="flex items-center justify-between gap-4 border-t border-ink/10 px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
                 <span className="text-sm text-ink/50">
                   {selected.length ? `${selected.length} selecionada(s)` : "Clique para selecionar"}
                 </span>
@@ -413,7 +414,7 @@ export function MediaGrid<T extends Media>({ label, hint, items, onChange, creat
         {items.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/45">Arraste arquivos aqui ou clique em “Adicionar”.</p>
         ) : (
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
             {items.map((item, i) => (
               <motion.li key={item.id} layout transition={{ type: "spring", stiffness: 500, damping: 40 }}>
                 <div
@@ -439,7 +440,7 @@ export function MediaGrid<T extends Media>({ label, hint, items, onChange, creat
                   {!item.alt && (
                     <span title="Sem descrição" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-safelight" />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-ink/80 to-transparent p-1.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                  <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-ink/80 to-transparent p-1.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
                     <IconButton label="Mover para trás" onClick={() => move(i, i - 1)}>←</IconButton>
                     <IconButton label="Editar detalhes" onClick={() => setEditing(editing === item.id ? null : item.id)}>✎</IconButton>
                     <IconButton label="Remover" onClick={() => onChange(items.filter((x) => x.id !== item.id))}>✕</IconButton>
@@ -495,7 +496,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-xs text-ink transition hover:bg-white"
+      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-xs text-ink transition hover:bg-white pointer-coarse:h-9 pointer-coarse:w-9 pointer-coarse:text-sm"
     >
       {children}
     </button>

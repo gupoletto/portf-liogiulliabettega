@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import "lenis/dist/lenis.css";
+import { useIntroDone } from "./intro-store";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   return (
@@ -26,10 +27,21 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   );
 }
 
+const TONE_COLORS = { light: "#eeebe5", dark: "#121110" } as const;
+
+/** Aplica o tom (claro/escuro) à página e, depois da abertura, à barra do navegador no celular. */
+function applyTone(tone: string, tintBrowser: boolean) {
+  document.documentElement.dataset.tone = tone;
+  if (!tintBrowser) return;
+  const meta = document.querySelector<HTMLMetaElement>("meta[name=\"theme-color\"]");
+  meta?.setAttribute("content", tone === "dark" ? TONE_COLORS.dark : TONE_COLORS.light);
+}
+
 /** A cada navegação: volta ao topo (ou à âncora) e reavalia o tom das seções. */
 function RouteEffects() {
   const pathname = usePathname();
   const lenis = useLenis();
+  const introDone = useIntroDone();
 
   useEffect(() => {
     if (!lenis) return;
@@ -43,18 +55,15 @@ function RouteEffects() {
   }, [pathname, lenis]);
 
   useEffect(() => {
-    const root = document.documentElement;
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
     if (!sections.length) {
-      root.dataset.tone = "light";
+      applyTone("light", introDone);
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            root.dataset.tone = (entry.target as HTMLElement).dataset.tone ?? "light";
-          }
+          if (entry.isIntersecting) applyTone((entry.target as HTMLElement).dataset.tone ?? "light", introDone);
         }
       },
       { rootMargin: "-50% 0px -50% 0px" },
@@ -62,9 +71,9 @@ function RouteEffects() {
     sections.forEach((s) => observer.observe(s));
     return () => {
       observer.disconnect();
-      root.dataset.tone = "light";
+      document.documentElement.dataset.tone = "light";
     };
-  }, [pathname]);
+  }, [pathname, introDone]);
 
   return null;
 }

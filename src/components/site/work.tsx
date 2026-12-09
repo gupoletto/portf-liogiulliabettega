@@ -22,8 +22,8 @@ export function Work({ title, intro, projects }: { title: string; intro: string;
   const [view, setView] = useState<View>("grid");
 
   return (
-    <section id="trabalhos" data-tone="light" className="relative px-[var(--gutter)] pb-[16vh] pt-[22vh]">
-      <header className="mb-[12vh] grid gap-8 md:grid-cols-12 md:items-end">
+    <section id="trabalhos" data-tone="light" className="relative px-[var(--gutter)] pb-[12vh] pt-[14vh] md:pb-[16vh] md:pt-[22vh]">
+      <header className="mb-[8vh] grid gap-8 md:mb-[12vh] md:grid-cols-12 md:items-end">
         <h2 className="flex items-start gap-3 font-serif text-[clamp(4rem,13vw,13rem)] leading-[0.8] tracking-[-0.02em] md:col-span-7">
           <RevealText text={title} />
           <span className="label mt-3 text-fg-muted">({pad(projects.length)})</span>
@@ -39,7 +39,7 @@ export function Work({ title, intro, projects }: { title: string; intro: string;
                 role="tab"
                 aria-selected={view === v}
                 onClick={() => setView(v)}
-                className="relative rounded-full px-4 py-2 transition-colors"
+                className="relative rounded-full px-5 py-3 transition-colors md:pointer-fine:px-4 md:pointer-fine:py-2"
               >
                 {view === v && (
                   <motion.span
@@ -82,7 +82,7 @@ const GRID_SLOTS = [
 
 function WorkGrid({ projects }: { projects: Project[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-[var(--gutter)] gap-y-[12vh] md:grid-cols-12 md:gap-y-[14vh]">
+    <ul className="grid grid-cols-1 gap-x-[var(--gutter)] gap-y-[8vh] md:grid-cols-12 md:gap-y-[14vh]">
       {projects.map((project, i) => (
         <li key={project.id} className={GRID_SLOTS[i % GRID_SLOTS.length]}>
           <ProjectCard project={project} index={i} />
@@ -98,7 +98,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       href={`/projetos/${project.slug}`}
       transitionTypes={["nav-forward"]}
       data-cursor="Ver projeto"
-      className="group block"
+      className="group block transition-transform duration-300 active:scale-[0.985]"
     >
       <ClipReveal>
         <ViewTransition name={`cover-${project.id}`} share="morph" default="none">
@@ -157,7 +157,7 @@ function WorkList({ projects }: { projects: Project[] }) {
               data-cursor="Abrir"
               onPointerEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
-              className="group grid grid-cols-[auto_1fr] items-center gap-x-5 py-6 transition-opacity duration-500 group-hover/list:opacity-35 hover:!opacity-100 md:grid-cols-12 md:py-9"
+              className="group grid grid-cols-[auto_1fr] items-center gap-x-5 py-5 transition-opacity active:opacity-60 duration-500 group-hover/list:opacity-35 hover:!opacity-100 md:grid-cols-12 md:py-9"
             >
               <span className="label text-fg-muted md:col-span-1">{pad(i + 1)}</span>
               <span className="flex items-center gap-4 md:col-span-6">

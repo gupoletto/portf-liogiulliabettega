@@ -20,9 +20,11 @@ type Props = {
   logo: Media | null;
   nav: NavItem[];
   socials: SocialLink[];
+  /** Link direto de contato (WhatsApp), em destaque no menu do celular */
+  contactHref: string | null;
 };
 
-export function Header({ name, role, location, timezone, logo, nav, socials }: Props) {
+export function Header({ name, role, location, timezone, logo, nav, socials, contactHref }: Props) {
   const pathname = usePathname();
   const lenis = useLenis();
   const { scrollY } = useScroll();
@@ -72,7 +74,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
   return (
     <>
       <motion.header
-        className="fixed inset-x-0 top-0 z-50 px-[var(--gutter)] py-5 text-white mix-blend-difference"
+        className="fixed inset-x-0 top-0 z-50 px-[var(--gutter)] pb-2 pt-[max(0.5rem,var(--safe-top))] text-white mix-blend-difference md:py-5"
         style={{ viewTransitionName: "site-header" }}
         animate={{ y: hidden && !open ? "-110%" : "0%" }}
         transition={{ duration: 0.6, ease: EXPO }}
@@ -82,7 +84,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
             href="/"
             transitionTypes={pathname === "/" ? undefined : ["nav-back"]}
             onClick={goTo("/#topo")}
-            className="text-[0.78rem] font-medium uppercase tracking-[0.32em] md:col-span-4"
+            className="-my-1 flex min-h-11 items-center self-center text-[0.78rem] font-medium uppercase tracking-[0.32em] md:col-span-4 md:pointer-fine:min-h-0"
             aria-label={`${name} — início`}
           >
             {logo ? (
@@ -98,7 +100,12 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
 
           <nav className="hidden justify-end gap-7 md:col-span-5 md:flex" aria-label="Principal">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} onClick={goTo(item.href)} className="label link-line pb-0.5">
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={goTo(item.href)}
+                className="label link-line pb-0.5 pointer-coarse:-my-3 pointer-coarse:py-3"
+              >
                 {item.label}
               </Link>
             ))}
@@ -106,7 +113,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
 
           <button
             type="button"
-            className="label justify-self-end md:hidden"
+            className="label -mr-3 flex min-h-11 min-w-11 items-center justify-center justify-self-end px-3 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen(!open)}
@@ -120,7 +127,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-[var(--gutter)] pb-8 pt-28 text-paper md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-[var(--gutter)] pb-[calc(1.5rem+var(--safe-bottom))] pt-[calc(6rem+var(--safe-top))] text-paper md:hidden"
             initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
@@ -135,25 +142,51 @@ export function Header({ name, role, location, timezone, logo, nav, socials }: P
                     exit={{ y: "110%" }}
                     transition={{ duration: 0.9, ease: EXPO, delay: 0.15 + i * 0.06 }}
                   >
-                    <Link href={item.href} onClick={goTo(item.href)} className="flex items-baseline gap-4 py-1">
+                    <Link
+                      href={item.href}
+                      onClick={goTo(item.href)}
+                      className="flex items-baseline gap-4 py-1 transition-opacity active:opacity-50"
+                    >
                       <span className="label text-paper/50">0{i + 1}</span>
-                      <span className="font-serif text-[15vw] leading-[0.95]">{item.label}</span>
+                      <span className="font-serif text-[min(15vw,4.5rem)] leading-[0.95]">{item.label}</span>
                     </Link>
                   </motion.div>
                 </div>
               ))}
             </nav>
             <motion.div
-              className="flex flex-wrap gap-x-6 gap-y-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.5 } }}
+              className="flex flex-col gap-5"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.6, ease: EXPO } }}
               exit={{ opacity: 0 }}
             >
-              {socials.map((s) => (
-                <a key={s.id} href={s.url} target="_blank" rel="noreferrer" className="label">
-                  {s.label} ↗
+              {contactHref && (
+                <a
+                  href={contactHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between rounded-full bg-paper px-6 py-4 text-ink transition-transform active:scale-[0.98]"
+                >
+                  <span className="font-serif text-2xl">Chamar no WhatsApp</span>
+                  <span aria-hidden>↗</span>
                 </a>
-              ))}
+              )}
+              <div className="flex flex-wrap gap-2">
+                {socials.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="label rounded-full border border-paper/20 px-4 py-3 active:bg-paper/10"
+                  >
+                    {s.label} ↗
+                  </a>
+                ))}
+              </div>
+              <p className="label text-paper/50">
+                {role} — <Clock timezone={timezone} location={location} />
+              </p>
             </motion.div>
           </motion.div>
         )}

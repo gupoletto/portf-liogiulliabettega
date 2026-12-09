@@ -55,7 +55,7 @@ function Label({ htmlFor, label, hint, counter }: { htmlFor: string; label: stri
 }
 
 const inputClass =
-  "w-full rounded-xl border border-ink/12 bg-paper/40 px-3.5 py-2.5 text-[0.95rem] text-ink outline-none transition placeholder:text-ink/30 hover:border-ink/25 focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/5";
+  "w-full rounded-xl border border-ink/12 bg-paper/40 px-3.5 py-2.5 text-base text-ink outline-none md:text-[0.95rem] transition placeholder:text-ink/30 hover:border-ink/25 focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/5";
 
 type InputProps = {
   label: string;

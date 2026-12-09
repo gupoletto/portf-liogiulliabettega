@@ -201,17 +201,22 @@ export function ScrollWord({
   progress,
   range,
   italic,
+  blur = true,
   children,
 }: {
   progress: MotionValue<number>;
   range: [number, number];
   italic?: boolean;
+  blur?: boolean;
   children: string;
 }) {
   const opacity = useTransform(progress, range, [0.14, 1]);
-  const blur = useTransform(progress, range, ["blur(6px)", "blur(0px)"]);
+  const filter = useTransform(progress, range, ["blur(6px)", "blur(0px)"]);
   return (
-    <motion.span className={cn("inline-block", italic && "font-serif italic")} style={{ opacity, filter: blur }}>
+    <motion.span
+      className={cn("inline-block", italic && "font-serif italic")}
+      style={blur ? { opacity, filter } : { opacity }}
+    >
       {children}
     </motion.span>
   );

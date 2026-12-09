@@ -38,7 +38,10 @@
   --fg: var(--color-ink);
   --fg-muted: color-mix(in oklab, var(--fg) 58%, transparent);
   --line: color-mix(in oklab, var(--fg) 16%, transparent);
-  --gutter: clamp(1rem, 3.2vw, 3rem);
+  /* margens laterais, respeitando o notch do iPhone na horizontal */
+  --gutter: max(clamp(1rem, 3.2vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   transition:
     --bg 0.9s var(--ease-quart),
     --fg 0.9s var(--ease-quart);
@@ -52,6 +55,13 @@
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* nada pode criar rolagem lateral (clip, ao contrário de hidden, não quebra o sticky) */
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -92,6 +102,14 @@ body {
   animation: grain 0.9s steps(6) infinite;
 }
 
+/* no celular a textura fica parada: poupa bateria e processamento */
+@media (hover: none), (max-width: 767px) {
+  .grain {
+    inset: 0;
+    animation: none;
+  }
+}
+
 @keyframes grain {
   0% { transform: translate(0, 0); }
   20% { transform: translate(-3%, 2%); }
@@ -115,12 +133,37 @@ body {
   background-position: 0% 100%;
 }
 
-/* Rótulos técnicos, como metadados de câmera */
+/* Rótulos técnicos, como metadados de câmera (maiores no celular, para leitura) */
 .label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+@media (min-width: 48rem) and (pointer: fine) {
+  .label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Seção sempre escura, independente do tom da página (ex.: manifesto logo após a foto em tela cheia) */
+.surface-dark {
+  --bg: var(--color-ink);
+  --fg: var(--color-paper);
+  /* recalculadas aqui, senão herdariam as cores do tom da página */
+  --fg-muted: color-mix(in oklab, var(--fg) 58%, transparent);
+  --line: color-mix(in oklab, var(--fg) 16%, transparent);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Trilho de rolagem horizontal sem barra visível */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---------- Transições entre páginas (View Transitions) ---------- */

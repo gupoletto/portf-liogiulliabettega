@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, Reorder } from "motion/react";
+import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import { useState } from "react";
 import type { GalleryItem, Media, Project } from "@/lib/content/schema";
 import { cn, plain, slugify } from "@/lib/utils";
@@ -58,7 +58,7 @@ export function ProjectsPanel({ editingId, onEdit }: { editingId: string | null;
   return (
     <Panel
       title="Trabalhos"
-      description="Arraste os projetos para mudar a ordem em que aparecem no site. Projetos em rascunho ficam ocultos para os visitantes."
+      description="Arraste pela alça ⋮⋮ para mudar a ordem em que os projetos aparecem no site. Projetos em rascunho ficam ocultos para os visitantes."
       actions={
         <Button variant="primary" onClick={create}>
           + Novo projeto
@@ -68,34 +68,7 @@ export function ProjectsPanel({ editingId, onEdit }: { editingId: string | null;
       <Card>
         <Reorder.Group axis="y" values={projects} onReorder={setProjects} className="-my-2 divide-y divide-ink/8">
           {projects.map((project, i) => (
-            <Reorder.Item
-              key={project.id}
-              value={project}
-              className="flex cursor-grab items-center gap-4 bg-white py-3 active:cursor-grabbing"
-              whileDrag={{ scale: 1.02, boxShadow: "0 12px 30px rgba(0,0,0,0.12)", borderRadius: 16 }}
-            >
-              <span className="label w-5 text-ink/35">{String(i + 1).padStart(2, "0")}</span>
-              {project.cover ? (
-                <Thumb media={project.cover} className="aspect-[4/5] w-12 shrink-0 rounded-md" sizes="48px" />
-              ) : (
-                <span className="aspect-[4/5] w-12 shrink-0 rounded-md bg-ink/5" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-serif text-2xl leading-tight">{plain(project.title) || "Sem título"}</p>
-                <p className="label mt-1 truncate text-ink/45">
-                  {[project.category, project.year, `${project.gallery.length} mídias`].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              <span
-                className={cn(
-                  "label hidden rounded-full px-2.5 py-1 text-[0.6rem] sm:inline",
-                  project.published ? "bg-emerald-50 text-emerald-700" : "bg-ink/5 text-ink/50",
-                )}
-              >
-                {project.published ? "Publicado" : "Rascunho"}
-              </span>
-              <Button onClick={() => onEdit(project.id)}>Editar</Button>
-            </Reorder.Item>
+            <ProjectRow key={project.id} project={project} index={i} onEdit={() => onEdit(project.id)} />
           ))}
         </Reorder.Group>
         {projects.length === 0 && <p className="py-6 text-center text-sm text-ink/50">Nenhum projeto ainda.</p>}
@@ -106,6 +79,51 @@ export function ProjectsPanel({ editingId, onEdit }: { editingId: string | null;
         <TextArea label="Introdução" rows={2} maxLength={400} value={work.intro} onChange={(intro) => patch("work", { intro })} />
       </Card>
     </Panel>
+  );
+}
+
+/** Linha reordenável. Só a alça inicia o arraste, para não atrapalhar a rolagem no celular. */
+function ProjectRow({ project, index, onEdit }: { project: Project; index: number; onEdit: () => void }) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item
+      value={project}
+      dragListener={false}
+      dragControls={controls}
+      className="flex items-center gap-3 bg-white py-3 md:gap-4"
+      whileDrag={{ scale: 1.02, boxShadow: "0 12px 30px rgba(0,0,0,0.12)", borderRadius: 16 }}
+    >
+      <button
+        type="button"
+        aria-label="Arrastar para reordenar"
+        onPointerDown={(e) => controls.start(e)}
+        className="-ml-2 flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-ink/35 hover:bg-ink/5 active:cursor-grabbing"
+      >
+        ⋮⋮
+      </button>
+      <span className="label hidden w-5 text-ink/35 sm:inline">{String(index + 1).padStart(2, "0")}</span>
+      {project.cover ? (
+        <Thumb media={project.cover} className="aspect-[4/5] w-11 shrink-0 rounded-md md:w-12" sizes="48px" />
+      ) : (
+        <span className="aspect-[4/5] w-11 shrink-0 rounded-md bg-ink/5 md:w-12" />
+      )}
+      <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
+        <p className="truncate font-serif text-xl leading-tight md:text-2xl">{plain(project.title) || "Sem título"}</p>
+        <p className="label mt-1 truncate text-ink/45">
+          {project.published ? "" : "Rascunho · "}
+          {[project.category, project.year, `${project.gallery.length} mídias`].filter(Boolean).join(" · ")}
+        </p>
+      </button>
+      <span
+        className={cn(
+          "label hidden rounded-full px-2.5 py-1 text-[0.6rem] sm:inline",
+          project.published ? "bg-emerald-50 text-emerald-700" : "bg-ink/5 text-ink/50",
+        )}
+      >
+        {project.published ? "Publicado" : "Rascunho"}
+      </span>
+      <Button onClick={onEdit}>Editar</Button>
+    </Reorder.Item>
   );
 }
 

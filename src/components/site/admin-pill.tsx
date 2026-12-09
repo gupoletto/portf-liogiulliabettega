@@ -16,7 +16,7 @@ export function AdminPill() {
     <Link
       href="/admin"
       prefetch={false}
-      className="label fixed bottom-4 left-4 z-[70] flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-paper shadow-lg ring-1 ring-white/10 transition-transform hover:-translate-y-0.5"
+      className="label fixed bottom-[calc(1rem+var(--safe-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-[70] flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-paper shadow-lg ring-1 ring-white/10 transition-transform hover:-translate-y-0.5"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-safelight" />
       Editar site

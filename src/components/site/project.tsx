@@ -25,9 +25,9 @@ export function ProjectHero({ project, index, total }: { project: Project; index
   ].filter((m) => m.value);
 
   return (
-    <section data-tone="light" className="px-[var(--gutter)] pt-28 md:pt-32">
-      <div className="mb-10 flex items-center justify-between">
-        <Link href="/#trabalhos" transitionTypes={["nav-back"]} className="label link-line pb-0.5">
+    <section data-tone="light" className="px-[var(--gutter)] pt-[calc(5rem+var(--safe-top))] md:pt-32">
+      <div className="mb-8 flex items-center justify-between md:mb-10">
+        <Link href="/#trabalhos" transitionTypes={["nav-back"]} className="label link-line -my-3 py-3">
           ← Trabalhos
         </Link>
         <span className="label text-fg-muted">
@@ -60,7 +60,7 @@ export function ProjectHero({ project, index, total }: { project: Project; index
       </div>
 
       {project.cover && !portrait && (
-        <div ref={ref} className="-mx-[var(--gutter)] mt-14 h-[88svh] md:h-[110svh]">
+        <div ref={ref} className="-mx-[var(--gutter)] mt-10 h-[75svh] md:mt-14 md:h-[110svh]">
           <motion.div className="h-full origin-top overflow-hidden" style={{ scale, borderRadius: radius }}>
             <ViewTransition name={`cover-${project.id}`} share="morph" default="none">
               <div className="relative h-full w-full">
@@ -73,7 +73,7 @@ export function ProjectHero({ project, index, total }: { project: Project; index
 
       {portrait && project.cover ? (
         // Capa vertical: foto inteira ao lado do texto, sem cortes
-        <div ref={ref} className="grid gap-14 py-[12vh] md:grid-cols-12 md:gap-[var(--gutter)]">
+        <div ref={ref} className="grid gap-10 py-[8vh] md:grid-cols-12 md:gap-[var(--gutter)] md:py-[12vh]">
           <div className="order-2 self-start md:sticky md:top-[16vh] md:order-1 md:col-span-4">
             <Description text={project.description} />
           </div>
@@ -90,7 +90,7 @@ export function ProjectHero({ project, index, total }: { project: Project; index
         </div>
       ) : (
         project.description && (
-          <div className="grid py-[16vh] md:grid-cols-12">
+          <div className="grid py-[10vh] md:grid-cols-12 md:py-[16vh]">
             <div className="md:col-span-6 md:col-start-4">
               <Description text={project.description} large />
             </div>
@@ -182,8 +182,8 @@ export function ProjectGallery({ items, tone }: { items: GalleryItem[]; tone: "l
   };
 
   return (
-    <section data-tone={tone} className="px-[var(--gutter)] py-[16vh]">
-      <div className="flex flex-col gap-[10vh] md:gap-[16vh]">
+    <section data-tone={tone} className="px-[var(--gutter)] py-[10vh] md:py-[16vh]">
+      <div className="flex flex-col gap-[7vh] md:gap-[16vh]">
         {rows.map((row) => {
           if (row.kind === "full") {
             const item = items[row.items[0]];
@@ -195,7 +195,7 @@ export function ProjectGallery({ items, tone }: { items: GalleryItem[]; tone: "l
           }
           if (row.kind === "pair") {
             return (
-              <div key={items[row.items[0]].id} className="grid grid-cols-1 gap-[10vh] md:grid-cols-12 md:gap-[var(--gutter)]">
+              <div key={items[row.items[0]].id} className="grid grid-cols-1 gap-[7vh] md:grid-cols-12 md:gap-[var(--gutter)]">
                 {frame(row.items[0], "(max-width: 768px) 100vw, 45vw", "md:col-span-5 md:col-start-2")}
                 {frame(row.items[1], "(max-width: 768px) 100vw, 45vw", "md:col-span-5 md:col-start-7 md:mt-[22vh]")}
               </div>
@@ -220,12 +220,12 @@ export function ProjectGallery({ items, tone }: { items: GalleryItem[]; tone: "l
 
 export function NextProject({ project }: { project: Project }) {
   return (
-    <section data-tone="light" className="px-[var(--gutter)] pb-[10vh] pt-[18vh]">
+    <section data-tone="light" className="px-[var(--gutter)] pb-[8vh] pt-[12vh] md:pb-[10vh] md:pt-[18vh]">
       <Link
         href={`/projetos/${project.slug}`}
         transitionTypes={["nav-forward"]}
         data-cursor="Próximo"
-        className="group block border-t border-line pt-8"
+        className="group block border-t border-line pt-8 transition-opacity active:opacity-70"
       >
         <p className="label mb-8 flex justify-between text-fg-muted">
           <span>( Próximo projeto )</span>

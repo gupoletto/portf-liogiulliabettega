@@ -18,7 +18,7 @@ export function About({ title, headline, text, portrait, facts, name }: Props) {
     <section
       id="sobre"
       data-tone="light"
-      className="relative grid gap-y-14 px-[var(--gutter)] py-[20vh] md:grid-cols-12 md:gap-x-[var(--gutter)]"
+      className="relative grid gap-y-12 px-[var(--gutter)] py-[12vh] md:grid-cols-12 md:gap-x-[var(--gutter)] md:gap-y-14 md:py-[20vh]"
     >
       <div className="md:col-span-5">
         <div className="md:sticky md:top-[14vh]">

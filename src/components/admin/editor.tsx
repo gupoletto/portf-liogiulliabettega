@@ -148,7 +148,7 @@ export function Editor({
       <div className="min-h-svh bg-[#f6f4f0] text-ink">
         {/* Barra superior */}
         <header className="sticky top-0 z-40 border-b border-ink/10 bg-[#f6f4f0]/85 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+          <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:py-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink">
                 <span className="h-2 w-2 rounded-full bg-safelight" />
@@ -162,8 +162,9 @@ export function Editor({
               </div>
             </div>
             <div className="flex items-center gap-1.5 md:gap-2">
-              <a href="/" target="_blank" rel="noreferrer" className="hidden rounded-full px-4 py-2 text-sm text-ink/70 transition hover:bg-ink/5 hover:text-ink sm:inline-flex">
-                Ver site ↗
+              <a href="/" target="_blank" rel="noreferrer" className="inline-flex whitespace-nowrap rounded-full px-3 py-2 text-sm text-ink/70 transition hover:bg-ink/5 hover:text-ink md:px-4">
+                <span className="sm:hidden">Site ↗</span>
+                <span className="hidden sm:inline">Ver site ↗</span>
               </a>
               <form action={logoutAction}>
                 <Button type="submit" variant="ghost">
@@ -176,14 +177,17 @@ export function Editor({
             </div>
           </div>
           {/* Navegação no celular */}
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden" aria-label="Seções">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 md:hidden" aria-label="Seções">
             {SECTIONS.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => go(s.id)}
+                onClick={(e) => {
+                  go(s.id);
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                }}
                 className={cn(
-                  "shrink-0 rounded-full px-3.5 py-1.5 text-sm transition",
+                  "shrink-0 rounded-full px-4 py-2 text-sm transition",
                   section === s.id ? "bg-ink text-paper" : "text-ink/60",
                 )}
               >
@@ -223,7 +227,7 @@ export function Editor({
             </p>
           </aside>
 
-          <main ref={mainRef} className="min-w-0 flex-1 px-4 py-8 md:px-10 md:py-12">
+          <main ref={mainRef} className="min-w-0 flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-6 md:px-10 md:py-12">
             <div className="mx-auto mb-6 max-w-3xl space-y-3">
               {!storageReady && (
                 <Notice tone="error">
@@ -259,7 +263,7 @@ export function Editor({
         </div>
 
         {/* Avisos */}
-        <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
+        <div className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
           <AnimatePresence>
             {toasts.map((t) => (
               <motion.div
