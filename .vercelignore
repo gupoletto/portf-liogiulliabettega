@@ -1,0 +1,5 @@
+# Nunca enviar segredos locais nos deploys feitos pela CLI
+.env*
+!.env.example
+.next
+node_modules
