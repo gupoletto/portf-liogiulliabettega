@@ -1,12 +1,12 @@
 "use client";
 
-import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/lib/content/schema";
 import { useIntroDone } from "./intro-store";
 import { MediaView } from "./media";
-import { EXPO, QUART, RevealText } from "./motion";
+import { EXPO, INSTANT, QUART, RevealText, useReducedMotion } from "./motion";
 
 type Props = {
   name: string;
@@ -124,10 +124,12 @@ export function Hero({ name, role, location, caption, images, banner, headline }
   }, [introDone, reduce, images.length]);
 
   // Entrada do visor após o preloader
-  const enter = useMotionValue(reduce ? 1 : 0);
+  const enter = useMotionValue(0);
   useEffect(() => {
-    if (introDone) animate(enter, 1, { duration: 1.5, ease: QUART, delay: 0.25 });
-  }, [introDone, enter]);
+    if (!introDone) return;
+    if (reduce) enter.set(1);
+    else animate(enter, 1, { duration: 1.5, ease: QUART, delay: 0.25 });
+  }, [introDone, reduce, enter]);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const open = useTransform(scrollYProgress, [0.02, 0.72], [0, 1], { clamp: true });
@@ -170,7 +172,7 @@ export function Hero({ name, role, location, caption, images, banner, headline }
       id="topo"
       ref={ref}
       data-tone="dark"
-      className={reduce ? "relative h-svh" : "relative h-[200svh] md:h-[235svh]"}
+      className="relative h-[200svh] md:h-[235svh]"
     >
       <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden bg-ink text-paper">
         {/* Banner (mesmo preto do fundo; o "lighten" esconde qualquer diferença de compressão) */}
@@ -181,9 +183,9 @@ export function Hero({ name, role, location, caption, images, banner, headline }
             style={{ opacity: bannerOpacity, y: bannerY }}
           >
             <motion.div
-              initial={reduce ? false : { opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={introDone ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 1.4, ease: EXPO, delay: 0.2 }}
+              transition={reduce ? INSTANT : { duration: 1.4, ease: EXPO, delay: 0.2 }}
             >
               <Image
                 src={banner.url}

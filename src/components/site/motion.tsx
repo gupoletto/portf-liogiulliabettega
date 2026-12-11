@@ -3,19 +3,46 @@
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useRef, type ElementType, type ReactNode } from "react";
+import { useRef, useSyncExternalStore, type ElementType, type ReactNode } from "react";
 import type { Media } from "@/lib/content/schema";
 import { cn, plain, richParts } from "@/lib/utils";
 import { MediaView } from "./media";
 
 export const EXPO = [0.16, 1, 0.3, 1] as const;
 export const QUART = [0.76, 0, 0.24, 1] as const;
+
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReduce(onChange: () => void) {
+  const query = window.matchMedia(REDUCE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/**
+ * "Reduzir movimento" do sistema (no Windows: "Mostrar animações" desligado), seguro na
+ * hidratação: ela usa o mesmo valor do servidor (`false`), e só depois passa a valer a
+ * preferência do sistema.
+ *
+ * Importante: com essa preferência, NÃO use `initial={false}`. O HTML do servidor já
+ * vem com o estado escondido, e com `initial={false}` o motion bloqueia a animação de
+ * entrada: o texto fica escondido para sempre (foi o que aconteceu no computador da
+ * Giullia). Mantenha o mesmo `initial` e use `transition={INSTANT}`.
+ */
+export const INSTANT = { duration: 0 } as const;
+
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReduce,
+    () => window.matchMedia(REDUCE_QUERY).matches,
+    () => false,
+  );
+}
 
 /** Texto com trechos em *itálico* renderizados na fonte serifada itálica. */
 export function Rich({ text }: { text: string }) {
@@ -68,9 +95,9 @@ export function RevealText({ text, as: Tag = "span", className, delay = 0, stagg
           <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
             <motion.span
               className={cn("inline-block will-change-transform", word.italic && "font-serif italic")}
-              initial={reduce ? false : { y: "115%", rotate: 4 }}
+              initial={{ y: "115%", rotate: 4 }}
               animate={visible ? { y: "0%", rotate: 0 } : undefined}
-              transition={{ duration: 1.15, ease: EXPO, delay: delay + order * stagger }}
+              transition={reduce ? INSTANT : { duration: 1.15, ease: EXPO, delay: delay + order * stagger }}
             >
               {word.text}
             </motion.span>
@@ -100,10 +127,10 @@ export function FadeIn({
   return (
     <MotionTag
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 1, ease: EXPO, delay }}
+      transition={reduce ? INSTANT : { duration: 1, ease: EXPO, delay }}
     >
       {children}
     </MotionTag>
@@ -116,10 +143,10 @@ export function ClipReveal({ children, className, delay = 0 }: { children: React
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+      initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 1.4, ease: QUART, delay }}
+      transition={reduce ? INSTANT : { duration: 1.4, ease: QUART, delay }}
     >
       {children}
     </motion.div>

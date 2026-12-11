@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion } from "motion/react";
+import { motion, useMotionValue } from "motion/react";
 import { useLenis } from "lenis/react";
 import {
   useCallback,
@@ -16,7 +16,7 @@ import type { Media } from "@/lib/content/schema";
 import { cn, pad } from "@/lib/utils";
 import { Lightbox } from "./lightbox";
 import { MediaView } from "./media";
-import { EXPO, FadeIn, RevealText } from "./motion";
+import { EXPO, FadeIn, INSTANT, RevealText, useReducedMotion } from "./motion";
 import { Portal } from "./portal";
 
 /** Tempo segurando a foto até ela "descolar" para ser arrastada. */
@@ -246,10 +246,14 @@ export function PhotoGrid({ title, intro, images }: { title: string; intro: stri
             key={media.id}
             data-photo-id={media.id}
             layout="position"
-            initial={reduce ? false : { opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-            transition={{ duration: 1, ease: EXPO, delay: (i % 4) * 0.06, layout: { duration: 0.45, ease: EXPO } }}
+            transition={
+              reduce
+                ? { ...INSTANT, layout: INSTANT }
+                : { duration: 1, ease: EXPO, delay: (i % 4) * 0.06, layout: { duration: 0.45, ease: EXPO } }
+            }
           >
             <button
               type="button"
