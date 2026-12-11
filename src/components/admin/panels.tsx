@@ -17,7 +17,7 @@ export function HeroPanel() {
       <Card title="Vinheta e banner">
         <TextField
           label="Texto da vinheta de entrada"
-          placeholder="Portfólio fotográfico"
+          placeholder="Portfólio Fotográfico"
           value={hero.introTitle}
           maxLength={60}
           onChange={(introTitle) => patch("hero", { introTitle })}

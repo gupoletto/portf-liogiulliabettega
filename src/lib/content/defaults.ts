@@ -173,7 +173,7 @@ export const defaultContent: SiteContent = {
     logo: null,
   },
   hero: {
-    introTitle: "Portfólio fotográfico",
+    introTitle: "Portfólio Fotográfico",
     banner: media("banner", "Giullia Bettega"),
     headline: "Capturando\nmomentos que\nmerecem serem *vistos de novo*",
     caption: "Fotografia, vídeo e identidade visual para marcas e pessoas.",
