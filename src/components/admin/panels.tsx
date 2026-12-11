@@ -43,12 +43,6 @@ export function HeroPanel() {
           <TextField label="Função" value={identity.role} maxLength={80} onChange={(role) => patch("identity", { role })} />
           <TextField label="Cidade" value={identity.location} maxLength={80} onChange={(location) => patch("identity", { location })} />
         </div>
-        <MediaField
-          label="Logo (opcional)"
-          hint="PNG ou SVG branco com fundo transparente. Sem logo, o nome aparece em texto."
-          value={identity.logo}
-          onChange={(logo) => patch("identity", { logo })}
-        />
       </Card>
       <Card title="Visor de fotos" description="As fotos se alternam no visor e a primeira abre em tela cheia ao rolar. Fotos horizontais ficam melhores em computadores; verticais, em celulares.">
         <MediaGrid label="Fotos do visor" items={hero.images} max={12} create={keepMedia} onChange={(images) => patch("hero", { images })} />

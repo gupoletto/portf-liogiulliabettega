@@ -4,7 +4,6 @@ import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransf
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/lib/content/schema";
-import { pad } from "@/lib/utils";
 import { useIntroDone } from "./intro-store";
 import { MediaView } from "./media";
 import { EXPO, QUART, RevealText } from "./motion";
@@ -23,28 +22,30 @@ type Props = {
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
-/** O rótulo "Frame 01 / 01" fica 38px acima da foto (14px da moldura + 24px do rótulo). */
-const LABEL_ABOVE = 38;
+/** No celular, a frase fica logo abaixo da foto, a esta distância (a moldura ocupa 14px). */
+const PHRASE_BELOW = 30;
 
-type Measure = { w: number; h: number; bannerBottom: number; bottomTop: number };
+type Measure = { w: number; h: number; bannerBottom: number; bottomTop: number; phraseH: number };
 
 /**
- * Posição e tamanho da foto: o espaço entre o banner e o rótulo "Frame" é igual ao
- * espaço entre a foto e o rodapé da abertura ("Role para revelar").
+ * Posição e tamanho da foto. No computador, o espaço entre o banner e a foto é igual ao
+ * espaço entre a foto e o rodapé da abertura ("Role para revelar"). No celular, a frase
+ * inteira vem logo abaixo da foto, e o conjunto foto + frase fica centralizado entre o
+ * banner e o rodapé.
  */
-function heroLayout({ w, bannerBottom, bottomTop }: Measure) {
+function heroLayout({ w, bannerBottom, bottomTop, phraseH }: Measure) {
   const mobile = w < 768;
-  // no celular, cada espaço precisa caber uma parte da frase
-  const minGap = mobile ? 96 : 32;
-  let fw = mobile ? w * 0.56 : Math.min(w * 0.26, 440);
+  const below = mobile && phraseH > 0 ? PHRASE_BELOW + phraseH : 0;
+  const minGap = mobile ? 28 : 32;
+  let fw = mobile ? w * 0.64 : Math.min(w * 0.26, 440);
   let fh = fw * 1.3;
-  const room = bottomTop - bannerBottom - LABEL_ABOVE - 2 * minGap;
+  const room = bottomTop - bannerBottom - below - 2 * minGap;
   if (fh > room) {
     fh = Math.max(140, room);
     fw = fh / 1.3;
   }
-  const gap = (bottomTop - bannerBottom - LABEL_ABOVE - fh) / 2;
-  return { fw, fh, top: bannerBottom + gap + LABEL_ABOVE, gap };
+  const gap = (bottomTop - bannerBottom - below - fh) / 2;
+  return { fw, fh, top: bannerBottom + gap };
 }
 
 /** Divide a frase: as linhas antes da foto e a última depois (sem quebras, ~1/3 das palavras vai antes). */
@@ -68,13 +69,16 @@ export function Hero({ name, role, location, caption, images, banner, headline }
   const stageRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const phraseRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const introDone = useIntroDone();
   const [current, setCurrent] = useState(0);
-  const [measure, setMeasure] = useState<Measure>({ w: 1440, h: 900, bannerBottom: 207, bottomTop: 863 });
+  const [measure, setMeasure] = useState<Measure>({ w: 1440, h: 900, bannerBottom: 207, bottomTop: 863, phraseH: 0 });
 
-  // Mede o palco (100svh), o banner e o rodapé. Medir o palco, e não a janela,
+  // Mede o palco (100svh), o banner, o rodapé e a frase do celular. Medir o palco, e não a janela,
   // evita saltos quando a barra do navegador do celular encolhe.
+  const mobile = measure.w < 768;
+  const mobileView = mobile && Boolean(headline);
   const vw = useMotionValue(measure.w);
   const vh = useMotionValue(measure.h);
   useEffect(() => {
@@ -88,18 +92,18 @@ export function Hero({ name, role, location, caption, images, banner, headline }
         h: stage.clientHeight,
         bannerBottom: b ? b.offsetTop + b.offsetHeight : 56,
         bottomTop: r ? r.offsetTop : stage.clientHeight - 40,
+        phraseH: phraseRef.current?.offsetHeight ?? 0,
       };
       setMeasure(next);
       vw.set(next.w);
       vh.set(next.h);
     };
     const observer = new ResizeObserver(update);
-    [stage, bannerRef.current, bottomRef.current].forEach((el) => el && observer.observe(el));
+    [stage, bannerRef.current, bottomRef.current, phraseRef.current].forEach((el) => el && observer.observe(el));
     return () => observer.disconnect();
-  }, [vw, vh]);
+  }, [vw, vh, mobileView]);
 
   const layout = heroLayout(measure);
-  const mobile = measure.w < 768;
   const frameBottom = layout.top + layout.fh;
 
   // valores da foto como motion values, para o visor abrir a partir da posição calculada
@@ -138,11 +142,13 @@ export function Hero({ name, role, location, caption, images, banner, headline }
   const imageScale = useTransform(open, [0, 1], [1.12, 1]);
   const bannerOpacity = useTransform(open, [0, 0.22], [1, 0]);
   const bannerY = useTransform(open, [0, 0.3], [0, -40]);
-  // a frase se afasta da foto e some enquanto o visor abre
-  const phraseOpacity = useTransform(open, [0, 0.45], [1, 0]);
+  // a frase se afasta da foto e some enquanto o visor abre; no celular, antes de a
+  // foto crescer por baixo dela
+  const phraseFade = useMotionValue(mobile ? 0.22 : 0.45);
+  useEffect(() => phraseFade.set(mobile ? 0.22 : 0.45), [mobile, phraseFade]);
+  const phraseOpacity = useTransform([open, phraseFade], ([o, f]: number[]) => Math.max(0, 1 - o / f));
   const beforeX = useTransform(open, (t) => `${-30 * t}vw`);
   const afterX = useTransform(open, (t) => `${30 * t}vw`);
-  const beforeY = useTransform(open, (t) => `${-12 * t}svh`);
   const afterY = useTransform(open, (t) => `${12 * t}svh`);
   const chromeOpacity = useTransform(open, [0, 0.12], [1, 0]);
   const captionOpacity = useTransform(open, [0.75, 1], [0, 1]);
@@ -151,7 +157,10 @@ export function Hero({ name, role, location, caption, images, banner, headline }
 
   const active = images[current];
   const { before, after } = splitHeadline(headline);
-  const phraseClass = "font-serif text-[clamp(1.75rem,4.2vw,4.6rem)] leading-[1.02] tracking-[-0.01em] text-paper";
+  const plainHeadline = [...before, after].join(" ").replace(/\*/g, "");
+  const phraseClass = mobile
+    ? "font-serif text-[clamp(1.6rem,7.4vw,2.4rem)] leading-[1.05] tracking-[-0.01em] text-paper"
+    : "font-serif text-[clamp(1.75rem,4.2vw,4.6rem)] leading-[1.02] tracking-[-0.01em] text-paper";
   // as duas partes da frase ficam à mesma distância da foto
   const phraseGap = Math.round(Math.max(34, measure.w * 0.026));
   const sideWidth = (measure.w - layout.fw) / 2 - phraseGap - Math.min(Math.max(16, measure.w * 0.032), 48);
@@ -270,43 +279,52 @@ export function Hero({ name, role, location, caption, images, banner, headline }
               ).map((pos) => (
                 <span key={pos} className={`absolute h-4 w-4 border-current ${pos}`} />
               ))}
-              <span className="label absolute -top-6 left-0 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-safelight" />
-                Frame {pad(current + 1)} / {pad(images.length)}
-              </span>
-              <span className="label absolute -bottom-6 right-0 max-w-full truncate text-right text-paper/55">
+              <span className="label absolute -bottom-6 right-0 hidden max-w-full truncate text-right text-paper/55 md:block">
                 {active?.alt}
               </span>
             </motion.div>
           </motion.div>
         )}
 
-        {/* Frase grande ao redor da foto, em bege (o tom do fundo antigo) */}
-        {headline && (
+        {/* Frase grande em bege (o tom do fundo antigo): ao redor da foto no computador, abaixo dela no celular */}
+        {headline && mobile && (
+          <motion.div
+            ref={phraseRef}
+            className="pointer-events-none absolute inset-x-[var(--gutter)] z-30 text-center"
+            style={{ top: frameBottom + PHRASE_BELOW, y: afterY, opacity: phraseOpacity }}
+          >
+            <h1 aria-label={plainHeadline}>
+              <RevealText
+                as="span"
+                text={before.join(" ")}
+                play={introDone}
+                stagger={0.07}
+                className={`block text-balance ${phraseClass}`}
+              />
+              {after && (
+                <RevealText
+                  as="span"
+                  text={after}
+                  play={introDone}
+                  delay={0.25}
+                  stagger={0.07}
+                  className={`block text-balance ${phraseClass}`}
+                />
+              )}
+            </h1>
+          </motion.div>
+        )}
+        {headline && !mobile && (
           <>
             <motion.div
-              className={
-                mobile
-                  ? "pointer-events-none absolute z-30 w-max max-w-[calc(100%-2*var(--gutter))] text-right"
-                  : "pointer-events-none absolute z-30 w-max text-right"
-              }
-              style={
-                mobile
-                  ? // logo acima da foto, alinhada à borda direita dela
-                    {
-                      right: (measure.w - layout.fw) / 2,
-                      bottom: measure.h - (layout.top - LABEL_ABOVE) + 10,
-                      y: beforeY,
-                      opacity: phraseOpacity,
-                    }
-                  : {
-                      right: measure.w / 2 + layout.fw / 2 + phraseGap,
-                      top: layout.top + layout.fh * 0.04,
-                      maxWidth: sideWidth,
-                      x: beforeX,
-                      opacity: phraseOpacity,
-                    }
-              }
+              className="pointer-events-none absolute z-30 w-max text-right"
+              style={{
+                right: measure.w / 2 + layout.fw / 2 + phraseGap,
+                top: layout.top + layout.fh * 0.04,
+                maxWidth: sideWidth,
+                x: beforeX,
+                opacity: phraseOpacity,
+              }}
             >
               <h1 aria-label={before.join(" ")}>
                 {before.map((line, i) => (
@@ -324,23 +342,14 @@ export function Hero({ name, role, location, caption, images, banner, headline }
             </motion.div>
             {after && (
               <motion.div
-                className={
-                  mobile
-                    ? "pointer-events-none absolute left-1/2 z-30 w-max max-w-[calc(100%-2*var(--gutter))] -translate-x-1/2 -translate-y-1/2 text-center"
-                    : "pointer-events-none absolute z-30 text-left"
-                }
-                style={
-                  mobile
-                    ? // centralizada no espaço entre a foto e o rodapé
-                      { top: (frameBottom + 30 + measure.bottomTop) / 2, y: afterY, opacity: phraseOpacity }
-                    : {
-                        left: measure.w / 2 + layout.fw / 2 + phraseGap,
-                        bottom: measure.h - frameBottom + layout.fh * 0.04,
-                        width: sideWidth,
-                        x: afterX,
-                        opacity: phraseOpacity,
-                      }
-                }
+                className="pointer-events-none absolute z-30 text-left"
+                style={{
+                  left: measure.w / 2 + layout.fw / 2 + phraseGap,
+                  bottom: measure.h - frameBottom + layout.fh * 0.04,
+                  width: sideWidth,
+                  x: afterX,
+                  opacity: phraseOpacity,
+                }}
               >
                 <RevealText
                   as="p"

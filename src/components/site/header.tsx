@@ -2,29 +2,26 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useLenis } from "lenis/react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import type { Media, SocialLink } from "@/lib/content/schema";
+import type { SocialLink } from "@/lib/content/schema";
 import { cn } from "@/lib/utils";
 import { EXPO, QUART } from "./motion";
 
 type NavItem = { href: string; label: string };
 
 type Props = {
-  name: string;
   role: string;
   location: string;
   timezone: string;
-  logo: Media | null;
   nav: NavItem[];
   socials: SocialLink[];
   /** Link direto de contato (WhatsApp), em destaque no menu do celular */
   contactHref: string | null;
 };
 
-export function Header({ name, role, location, timezone, logo, nav, socials, contactHref }: Props) {
+export function Header({ role, location, timezone, nav, socials, contactHref }: Props) {
   const pathname = usePathname();
   const lenis = useLenis();
   const { scrollY } = useScroll();
@@ -79,26 +76,8 @@ export function Header({ name, role, location, timezone, logo, nav, socials, con
         animate={{ y: hidden && !open ? "-110%" : "0%" }}
         transition={{ duration: 0.6, ease: EXPO }}
       >
-        <div className="grid grid-cols-2 items-center md:grid-cols-12">
-          <Link
-            href="/"
-            transitionTypes={pathname === "/" ? undefined : ["nav-back"]}
-            onClick={goTo("/#topo")}
-            className="-my-1 flex min-h-11 items-center self-center text-[0.78rem] font-medium uppercase tracking-[0.32em] md:col-span-4 md:pointer-fine:min-h-0"
-            aria-label={`${name} — início`}
-          >
-            {logo ? (
-              <Image src={logo.url} alt={name} width={logo.width} height={logo.height} className="h-6 w-auto" />
-            ) : (
-              name
-            )}
-          </Link>
-
-          <p className="label hidden md:col-span-3 md:block">
-            {role} — <Clock timezone={timezone} location={location} />
-          </p>
-
-          <nav className="hidden justify-end gap-7 md:col-span-5 md:flex" aria-label="Principal">
+        <div className="flex min-h-11 items-center justify-end md:min-h-0">
+          <nav className="hidden justify-end gap-7 md:flex" aria-label="Principal">
             {nav.map((item) => (
               <Link
                 key={item.href}
@@ -113,7 +92,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials, con
 
           <button
             type="button"
-            className="label -mr-3 flex min-h-11 min-w-11 items-center justify-center justify-self-end px-3 md:hidden"
+            className="label -mr-3 flex min-h-11 min-w-11 items-center justify-center px-3 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen(!open)}

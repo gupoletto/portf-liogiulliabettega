@@ -61,11 +61,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       />
       <Preloader title={content.hero.introTitle} role={identity.role} />
       <Header
-        name={identity.name}
         role={identity.role}
         location={identity.location}
         timezone={identity.timezone}
-        logo={identity.logo}
         nav={nav}
         socials={socials}
         contactHref={whatsappLink(contact.whatsapp, contact.whatsappMessage)}
