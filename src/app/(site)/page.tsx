@@ -1,5 +1,5 @@
 import { About } from "@/components/site/about";
-import { Filmstrip } from "@/components/site/filmstrip";
+import { PhotoGrid } from "@/components/site/photo-grid";
 import { Hero } from "@/components/site/hero";
 import { Manifesto } from "@/components/site/manifesto";
 import { Work } from "@/components/site/work";
@@ -18,13 +18,15 @@ export default async function HomePage() {
         location={identity.location}
         caption={hero.caption}
         images={hero.images}
+        banner={hero.banner}
+        headline={hero.headline}
       />
       {manifesto.enabled && manifesto.text && (
         <Manifesto text={manifesto.text} author={manifesto.author} note={manifesto.note} />
       )}
       {projects.length > 0 && <Work title={work.title} intro={work.intro} projects={projects} />}
       {archive.enabled && archive.images.length > 0 && (
-        <Filmstrip title={archive.title} intro={archive.intro} images={archive.images} />
+        <PhotoGrid title={archive.title} intro={archive.intro} images={archive.images} />
       )}
       <About
         title={about.title}

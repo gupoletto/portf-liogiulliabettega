@@ -59,7 +59,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Preloader name={identity.name} role={identity.role} />
+      <Preloader title={content.hero.introTitle} role={identity.role} />
       <Header
         name={identity.name}
         role={identity.role}

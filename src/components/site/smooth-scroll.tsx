@@ -27,7 +27,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   );
 }
 
-const TONE_COLORS = { light: "#eeebe5", dark: "#121110" } as const;
+const TONE_COLORS = { light: "#eeebe5", dark: "#000000" } as const;
 
 /** Aplica o tom (claro/escuro) à página e, depois da abertura, à barra do navegador no celular. */
 function applyTone(tone: string, tintBrowser: boolean) {

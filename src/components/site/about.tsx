@@ -44,10 +44,10 @@ export function About({ title, headline, text, portrait, facts, name }: Props) {
           as="h2"
           text={headline}
           stagger={0.035}
-          className="font-serif text-[clamp(2.4rem,4.6vw,4.8rem)] leading-[0.98] tracking-[-0.01em]"
+          className="font-serif text-[clamp(2.04rem,3.91vw,4.08rem)] leading-[0.98] tracking-[-0.01em]"
         />
 
-        <div className="mt-14 space-y-6 text-[1.05rem] leading-[1.75] text-fg-muted md:max-w-[36rem]">
+        <div className="mt-14 space-y-6 text-[0.98rem] leading-[1.75] text-fg-muted md:max-w-[36rem]">
           {paragraphs(text).map((p, i) => (
             <FadeIn key={i} as="p" delay={i * 0.08}>
               {p}
@@ -64,7 +64,7 @@ export function About({ title, headline, text, portrait, facts, name }: Props) {
                 className="grid grid-cols-[7rem_1fr] gap-6 border-b border-line py-5 md:grid-cols-[10rem_1fr]"
               >
                 <dt className="label pt-1 text-fg-muted">{fact.label}</dt>
-                <dd className="text-[1.05rem]">{fact.value}</dd>
+                <dd className="text-[0.98rem]">{fact.value}</dd>
               </FadeIn>
             ))}
           </dl>

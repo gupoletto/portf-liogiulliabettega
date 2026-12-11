@@ -9,9 +9,20 @@ export const CONTENT_TAG = "content";
  * O Blob é público, então o conteúdo é salvo com sufixo aleatório (URL impossível de adivinhar)
  * e localizado via `list()`, que exige o token do servidor. Assim rascunhos não ficam expostos.
  */
-const LIVE_PREFIX = "content/live/";
-const HISTORY_PREFIX = "content/history/";
+/**
+ * Fora da produção (computador local, previews), o conteúdo salvo vai para uma pasta própria:
+ * o painel local nunca altera o site no ar. Enquanto essa pasta estiver vazia, lê-se o de produção.
+ */
+const NAMESPACE = process.env.VERCEL_ENV === "production" ? "" : `${process.env.VERCEL_ENV ?? "local"}/`;
+const PRODUCTION_LIVE_PREFIX = "content/live/";
+const LIVE_PREFIX = `${NAMESPACE}content/live/`;
+const HISTORY_PREFIX = `${NAMESPACE}content/history/`;
 const HISTORY_LIMIT = 30;
+
+/** Confere se o caminho é de uma versão do histórico deste ambiente. */
+export function isHistoryPath(pathname: string) {
+  return pathname.startsWith(`/${HISTORY_PREFIX}`);
+}
 
 export function isStorageConfigured() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
@@ -41,7 +52,7 @@ type ReadResult = { content: SiteContent; source: "storage" | "default"; error?:
 export async function readContent(): Promise<ReadResult> {
   if (!isStorageConfigured()) return { content: defaultContent, source: "default" };
   try {
-    const url = await findLiveUrl();
+    const url = (await findLiveUrl(LIVE_PREFIX)) ?? (NAMESPACE ? await findLiveUrl(PRODUCTION_LIVE_PREFIX) : null);
     const raw = url ? await readJson(url) : null;
     if (raw === null) return { content: defaultContent, source: "default" };
     const parsed = parseContent(raw);
@@ -106,8 +117,8 @@ async function pruneHistory() {
   if (stale.length) await del(stale);
 }
 
-async function findLiveUrl() {
-  const { blobs } = await list({ prefix: LIVE_PREFIX, limit: 100 });
+async function findLiveUrl(prefix: string) {
+  const { blobs } = await list({ prefix, limit: 100 });
   if (!blobs.length) return null;
   return blobs.reduce((latest, b) => (new Date(b.uploadedAt) > new Date(latest.uploadedAt) ? b : latest)).url;
 }

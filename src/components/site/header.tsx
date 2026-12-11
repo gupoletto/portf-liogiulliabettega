@@ -74,7 +74,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials, con
   return (
     <>
       <motion.header
-        className="fixed inset-x-0 top-0 z-50 px-[var(--gutter)] pb-2 pt-[max(0.5rem,var(--safe-top))] text-white mix-blend-difference md:py-5"
+        className="fixed inset-x-0 top-0 z-50 px-[var(--gutter)] pb-2 pt-[max(0.5rem,var(--safe-top))] text-paper mix-blend-difference md:py-5"
         style={{ viewTransitionName: "site-header" }}
         animate={{ y: hidden && !open ? "-110%" : "0%" }}
         transition={{ duration: 0.6, ease: EXPO }}
@@ -148,7 +148,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials, con
                       className="flex items-baseline gap-4 py-1 transition-opacity active:opacity-50"
                     >
                       <span className="label text-paper/50">0{i + 1}</span>
-                      <span className="font-serif text-[min(15vw,4.5rem)] leading-[0.95]">{item.label}</span>
+                      <span className="font-serif text-[min(12.75vw,3.82rem)] leading-[0.95]">{item.label}</span>
                     </Link>
                   </motion.div>
                 </div>
@@ -167,7 +167,7 @@ export function Header({ name, role, location, timezone, logo, nav, socials, con
                   rel="noreferrer"
                   className="flex items-center justify-between rounded-full bg-paper px-6 py-4 text-ink transition-transform active:scale-[0.98]"
                 >
-                  <span className="font-serif text-2xl">Chamar no WhatsApp</span>
+                  <span className="font-serif text-xl">Chamar no WhatsApp</span>
                   <span aria-hidden>↗</span>
                 </a>
               )}

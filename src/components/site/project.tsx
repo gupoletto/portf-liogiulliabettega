@@ -40,7 +40,7 @@ export function ProjectHero({ project, index, total }: { project: Project; index
         text={project.title}
         play={introDone}
         stagger={0.08}
-        className="font-serif text-[clamp(4rem,15vw,15rem)] leading-[0.82] tracking-[-0.025em]"
+        className="font-serif text-[clamp(3.4rem,12.75vw,12.75rem)] leading-[0.82] tracking-[-0.025em]"
       />
 
       <div className="mt-10 grid gap-8 border-t border-line pt-6 md:grid-cols-12">
@@ -53,7 +53,7 @@ export function ProjectHero({ project, index, total }: { project: Project; index
           ))}
         </dl>
         {project.summary && (
-          <FadeIn as="p" delay={0.45} className="font-serif text-2xl leading-tight md:col-span-5 md:col-start-8 md:text-3xl">
+          <FadeIn as="p" delay={0.45} className="font-serif text-xl leading-tight md:col-span-5 md:col-start-8 md:text-2xl">
             {project.summary}
           </FadeIn>
         )}
@@ -106,7 +106,7 @@ function Description({ text, large }: { text: string; large?: boolean }) {
   return (
     <>
       <p className="label mb-6 text-fg-muted">( Sobre o projeto )</p>
-      <div className={cn("space-y-6 leading-[1.7]", large ? "text-[1.15rem] md:text-[1.3rem]" : "text-[1.05rem]")}>
+      <div className={cn("space-y-6 leading-[1.7]", large ? "text-[1.05rem] md:text-[1.15rem]" : "text-[0.98rem]")}>
         {paragraphs(text).map((p, i) => (
           <FadeIn key={i} as="p" delay={i * 0.06}>
             {p}
@@ -232,7 +232,7 @@ export function NextProject({ project }: { project: Project }) {
           <span>{project.category}</span>
         </p>
         <div className="grid items-end gap-8 md:grid-cols-12">
-          <h2 className="font-serif text-[clamp(3.5rem,12vw,12rem)] leading-[0.82] tracking-[-0.02em] transition-transform duration-1000 ease-expo group-hover:translate-x-4 md:col-span-8">
+          <h2 className="font-serif text-[clamp(2.98rem,10.2vw,10.2rem)] leading-[0.82] tracking-[-0.02em] transition-transform duration-1000 ease-expo group-hover:translate-x-4 md:col-span-8">
             <Rich text={project.title} />
           </h2>
           {project.cover && (

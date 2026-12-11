@@ -1,12 +1,11 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
 import { useLenis } from "lenis/react";
-import { useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { SocialLink } from "@/lib/content/schema";
 import { whatsappLink } from "@/lib/utils";
 import { Clock } from "./header";
-import { EXPO, FadeIn, Magnetic, RevealText } from "./motion";
+import { FadeIn, Magnetic, RevealText } from "./motion";
 
 type Props = {
   title: string;
@@ -22,8 +21,6 @@ type Props = {
 
 export function Contact({ title, text, email, whatsapp, whatsappMessage, socials, name, location, timezone }: Props) {
   const lenis = useLenis();
-  const markRef = useRef<HTMLDivElement>(null);
-  const markInView = useInView(markRef, { once: true, margin: "0px 0px -5% 0px" });
   const wa = whatsappLink(whatsapp, whatsappMessage);
   const year = useSyncExternalStore(
     () => () => {},
@@ -38,11 +35,11 @@ export function Contact({ title, text, email, whatsapp, whatsappMessage, socials
         as="h2"
         text={title}
         stagger={0.05}
-        className="max-w-[15ch] font-serif text-[clamp(3rem,8.4vw,9rem)] leading-[0.9] tracking-[-0.02em]"
+        className="max-w-[15ch] font-serif text-[clamp(2.55rem,7.14vw,7.65rem)] leading-[0.9] tracking-[-0.02em]"
       />
 
       <div className="mt-14 grid gap-12 md:grid-cols-12">
-        <FadeIn as="p" className="max-w-sm text-[1.05rem] leading-relaxed text-fg-muted md:col-span-4">
+        <FadeIn as="p" className="max-w-sm text-[0.98rem] leading-relaxed text-fg-muted md:col-span-4">
           {text}
         </FadeIn>
 
@@ -58,7 +55,7 @@ export function Contact({ title, text, email, whatsapp, whatsappMessage, socials
                   className="group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-full bg-paper px-7 py-5 text-ink transition-transform active:scale-[0.98] sm:inline-flex sm:w-auto sm:justify-start sm:px-8"
                 >
                   <span className="absolute inset-0 translate-y-full rounded-full bg-safelight transition-transform duration-700 ease-expo group-hover:translate-y-0" />
-                  <span className="relative font-serif text-2xl transition-colors duration-500 group-hover:text-white">
+                  <span className="relative font-serif text-xl transition-colors duration-500 group-hover:text-white">
                     Chamar no WhatsApp
                   </span>
                   <span className="relative transition-[color,rotate] duration-500 group-hover:rotate-45 group-hover:text-white">↗</span>
@@ -66,7 +63,7 @@ export function Contact({ title, text, email, whatsapp, whatsappMessage, socials
               </Magnetic>
             )}
             {email && (
-              <a href={`mailto:${email}`} className="link-line break-all py-2 font-serif text-2xl md:text-3xl">
+              <a href={`mailto:${email}`} className="link-line break-all py-2 font-serif text-xl md:text-2xl">
                 {email}
               </a>
             )}
@@ -94,24 +91,7 @@ export function Contact({ title, text, email, whatsapp, whatsappMessage, socials
         </div>
       </div>
 
-      {/* Assinatura gigante */}
-      <div ref={markRef} aria-hidden className="mt-[12vh] select-none overflow-hidden md:mt-[18vh]">
-        <div className="flex justify-between font-serif text-[15.5vw] leading-[0.78] tracking-[-0.03em]">
-          {Array.from(name).map((char, i) => (
-            <motion.span
-              key={i}
-              className="inline-block"
-              initial={{ y: "100%" }}
-              animate={markInView ? { y: "0%" } : undefined}
-              transition={{ duration: 1.2, ease: EXPO, delay: i * 0.035 }}
-            >
-              {char === " " ? " " : char}
-            </motion.span>
-          ))}
-        </div>
-      </div>
-
-      <div className="label mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 text-fg-muted md:grid-cols-3">
+      <div className="label mt-[14vh] grid grid-cols-2 gap-4 border-t border-line pt-5 text-fg-muted md:grid-cols-3">
         <span>
           © {year} {name}
         </span>

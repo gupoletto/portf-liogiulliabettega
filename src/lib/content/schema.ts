@@ -65,6 +65,12 @@ export const contentSchema = z.object({
     logo: mediaSchema.nullable(),
   }),
   hero: z.object({
+    /** texto da vinheta de abertura (preloader) */
+    introTitle: z.string().max(60),
+    /** banner/logo exibido no topo da tela inicial, sobre fundo preto */
+    banner: mediaSchema.nullable(),
+    /** frase grande ao redor da foto central; cada linha é uma linha, e a última fica depois da foto */
+    headline: z.string().max(160),
     caption: z.string().max(200),
     images: z.array(mediaSchema).max(20),
   }),

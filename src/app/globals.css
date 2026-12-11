@@ -2,7 +2,8 @@
 
 @theme {
   --color-paper: #eeebe5;
-  --color-ink: #121110;
+  /* o mesmo preto do banner da Giullia */
+  --color-ink: #000000;
   --color-safelight: #d23a2c;
   --color-stone: #8b867d;
 
@@ -30,7 +31,7 @@
 @property --fg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #121110;
+  initial-value: #000000;
 }
 
 :root {

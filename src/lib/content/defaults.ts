@@ -173,6 +173,9 @@ export const defaultContent: SiteContent = {
     logo: null,
   },
   hero: {
+    introTitle: "Portfólio fotográfico",
+    banner: media("banner", "Giullia Bettega"),
+    headline: "Capturando\nmomentos que\nmerecem serem *vistos de novo*",
     caption: "Fotografia, vídeo e identidade visual para marcas e pessoas.",
     images: [
       media("estudio1", "Retrato em preto e branco"),
@@ -185,7 +188,7 @@ export const defaultContent: SiteContent = {
   },
   manifesto: {
     enabled: true,
-    text: "Capturando momentos que merecem ser *vistos de novo.*",
+    text: "Capturando momentos que merecem serem *vistos de novo*",
     author: "Giu",
     note: "Fotografia · Vídeo · Identidade visual · Branding",
   },
@@ -196,7 +199,7 @@ export const defaultContent: SiteContent = {
   archive: {
     enabled: true,
     title: "Arquivo",
-    intro: "Frames soltos, sem ordem nem legenda — um respiro entre um projeto e outro.",
+    intro: "Uma seleção de fotografias — clique para ver em tela cheia.",
     images: archiveKeys.map(([key, alt]) => ({ ...media(key, alt), id: `archive-${key}` })),
   },
   about: {

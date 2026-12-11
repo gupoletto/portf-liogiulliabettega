@@ -2,7 +2,7 @@
 
 import { animate, AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { markIntroDone } from "./intro-store";
 import { EXPO, QUART } from "./motion";
 
@@ -10,7 +10,7 @@ import { EXPO, QUART } from "./motion";
  * Abertura: contador de "exposição" de 0 a 100 enquanto o nome aparece,
  * depois a cortina sobe revelando o site. Mais curta em visitas repetidas.
  */
-export function Preloader({ name, role }: { name: string; role: string }) {
+export function Preloader({ title, role }: { title: string; role: string }) {
   const lenis = useLenis();
   const [count, setCount] = useState(0);
   const [phase, setPhase] = useState<"counting" | "leaving" | "done">("counting");
@@ -48,7 +48,9 @@ export function Preloader({ name, role }: { name: string; role: string }) {
     else lenis.start();
   }, [lenis, phase]);
 
-  const letters = Array.from(name);
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  // posição de cada palavra na sequência de letras, para o atraso escalonado
+  const offsets = words.map((_, w) => words.slice(0, w).join("").length);
 
   return (
     <AnimatePresence>
@@ -71,21 +73,32 @@ export function Preloader({ name, role }: { name: string; role: string }) {
             </span>
           </div>
 
-          <h2 className="overflow-hidden text-center font-serif text-[clamp(3rem,11vw,11rem)] leading-[0.9] tracking-tight">
-            {letters.map((char, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                initial={{ y: "110%" }}
-                animate={{ y: phase === "leaving" ? "-110%" : "0%" }}
-                transition={{
-                  duration: phase === "leaving" ? 0.7 : 1,
-                  ease: EXPO,
-                  delay: (phase === "leaving" ? 0 : 0.15) + i * 0.035,
-                }}
-              >
-                {char === " " ? " " : char}
-              </motion.span>
+          <h2 className="text-center font-serif text-[clamp(2.1rem,7vw,6.5rem)] leading-[0.95] tracking-tight">
+            {words.map((word, w) => (
+              // cada palavra fica inteira; a quebra de linha só acontece no espaço entre palavras
+              <Fragment key={w}>
+                {w > 0 && " "}
+                <span className="inline-block overflow-hidden whitespace-nowrap pb-[0.08em] align-top">
+                  {Array.from(word).map((char, c) => {
+                    const i = offsets[w] + c;
+                    return (
+                      <motion.span
+                        key={c}
+                        className="inline-block"
+                        initial={{ y: "110%" }}
+                        animate={{ y: phase === "leaving" ? "-110%" : "0%" }}
+                        transition={{
+                          duration: phase === "leaving" ? 0.7 : 1,
+                          ease: EXPO,
+                          delay: (phase === "leaving" ? 0 : 0.15) + i * 0.03,
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    );
+                  })}
+                </span>
+              </Fragment>
             ))}
           </h2>
 
@@ -93,7 +106,7 @@ export function Preloader({ name, role }: { name: string; role: string }) {
             <div className="h-px flex-1 bg-paper/15">
               <div className="h-px bg-paper origin-left" style={{ transform: `scaleX(${count / 100})` }} />
             </div>
-            <span className="font-serif text-[clamp(3rem,9vw,8rem)] leading-[0.8] tabular-nums">
+            <span className="font-serif text-[clamp(2.4rem,7vw,6.5rem)] leading-[0.8] tabular-nums">
               {String(count).padStart(3, "0")}
             </span>
           </div>

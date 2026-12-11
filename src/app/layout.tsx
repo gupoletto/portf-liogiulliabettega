@@ -21,7 +21,7 @@ const code = Geist_Mono({
 
 export const viewport: Viewport = {
   // começa escuro (preloader); depois acompanha o tom de cada seção
-  themeColor: "#121110",
+  themeColor: "#000000",
   viewportFit: "cover",
 };
 

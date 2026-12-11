@@ -8,14 +8,17 @@ import {
   checkCredentials,
   createSession,
   destroySession,
+  isAdmin,
   isAuthConfigured,
   requireAdmin,
 } from "@/lib/auth/session";
 import { contentSchema, findDuplicateSlug, type SiteContent } from "@/lib/content/schema";
 import {
   CONTENT_TAG,
+  isHistoryPath,
   isStorageConfigured,
   listHistory,
+  readContent,
   readVersion,
   writeContent,
 } from "@/lib/content/store";
@@ -91,6 +94,34 @@ export async function saveContentAction(input: unknown): Promise<SaveResult> {
   }
 }
 
+/**
+ * Salva a nova ordem das fotos do Arquivo, arrastadas direto no site pela admin.
+ * Só aceita uma reordenação exata das fotos atuais (nada é adicionado nem removido).
+ */
+export async function saveArchiveOrderAction(ids: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await isAdmin())) return { ok: false, error: "Sua sessão expirou. Entre de novo no painel." };
+  if (!isStorageConfigured()) return { ok: false, error: "O armazenamento não está conectado." };
+
+  const { content, error } = await readContent();
+  if (error) return { ok: false, error: "Não foi possível ler o conteúdo salvo." };
+  const byId = new Map(content.archive.images.map((m) => [m.id, m]));
+  const valid =
+    Array.isArray(ids) &&
+    ids.length === byId.size &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => typeof id === "string" && byId.has(id));
+  if (!valid) return { ok: false, error: "As fotos mudaram em outro lugar. Recarregue a página e tente de novo." };
+
+  try {
+    await writeContent({ ...content, archive: { ...content.archive, images: ids.map((id) => byId.get(id)!) } });
+    updateTag(CONTENT_TAG);
+    return { ok: true };
+  } catch (err) {
+    console.error("[admin] falha ao salvar a ordem", err);
+    return { ok: false, error: "Não foi possível salvar a nova ordem agora." };
+  }
+}
+
 export async function listHistoryAction() {
   await requireAdmin();
   return listHistory();
@@ -98,7 +129,7 @@ export async function listHistoryAction() {
 
 export async function loadVersionAction(url: string): Promise<SaveResult> {
   await requireAdmin();
-  if (!isBlobUrl(url, "content/history/")) return { ok: false, error: "Versão inválida." };
+  if (!isBlobUrl(url) || !isHistoryPath(new URL(url).pathname)) return { ok: false, error: "Versão inválida." };
   try {
     return { ok: true, content: await readVersion(url) };
   } catch (error) {

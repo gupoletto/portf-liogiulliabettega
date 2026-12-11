@@ -29,7 +29,7 @@ export function Manifesto({ text, author, note }: { text: string; author: string
       <div className="sticky top-0 flex h-svh flex-col justify-center px-[var(--gutter)]">
         <p className="label mb-10 text-fg-muted">( Manifesto )</p>
         <blockquote>
-          <p className="max-w-[16ch] font-serif text-[clamp(2.8rem,8vw,9rem)] leading-[0.92] tracking-[-0.015em]">
+          <p className="max-w-[16ch] font-serif text-[clamp(2.38rem,6.8vw,7.65rem)] leading-[0.92] tracking-[-0.015em]">
             {words.map((word, i) => (
               <span key={i}>
                 <ScrollWord
@@ -48,7 +48,7 @@ export function Manifesto({ text, author, note }: { text: string; author: string
               <span className="relative block h-px w-24 overflow-hidden bg-line">
                 <motion.span className="absolute inset-0 origin-left bg-safelight" style={{ scaleX: lineScale }} />
               </span>
-              <cite className="font-serif text-2xl not-italic">{author}</cite>
+              <cite className="font-serif text-xl not-italic">{author}</cite>
             </footer>
           )}
         </blockquote>

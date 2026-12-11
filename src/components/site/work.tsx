@@ -24,7 +24,7 @@ export function Work({ title, intro, projects }: { title: string; intro: string;
   return (
     <section id="trabalhos" data-tone="light" className="relative px-[var(--gutter)] pb-[12vh] pt-[14vh] md:pb-[16vh] md:pt-[22vh]">
       <header className="mb-[8vh] grid gap-8 md:mb-[12vh] md:grid-cols-12 md:items-end">
-        <h2 className="flex items-start gap-3 font-serif text-[clamp(4rem,13vw,13rem)] leading-[0.8] tracking-[-0.02em] md:col-span-7">
+        <h2 className="flex items-start gap-3 font-serif text-[clamp(3.4rem,11.05vw,11.05rem)] leading-[0.8] tracking-[-0.02em] md:col-span-7">
           <RevealText text={title} />
           <span className="label mt-3 text-fg-muted">({pad(projects.length)})</span>
         </h2>
@@ -114,7 +114,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       </ClipReveal>
       <div className="mt-5 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1">
         <span className="label text-fg-muted">{pad(index + 1)}</span>
-        <h3 className="font-serif text-[clamp(2rem,3.4vw,3.4rem)] leading-none transition-transform duration-700 ease-expo group-hover:translate-x-2">
+        <h3 className="font-serif text-[clamp(1.7rem,2.89vw,2.89rem)] leading-none transition-transform duration-700 ease-expo group-hover:translate-x-2">
           <Rich text={project.title} />
         </h3>
         <span />
@@ -166,7 +166,7 @@ function WorkList({ projects }: { projects: Project[] }) {
                     <MediaView media={project.cover} sizes="56px" />
                   </span>
                 )}
-                <span className="font-serif text-[clamp(2.2rem,6vw,6.5rem)] leading-[0.9] transition-transform duration-700 ease-expo group-hover:translate-x-4">
+                <span className="font-serif text-[clamp(1.87rem,5.1vw,5.52rem)] leading-[0.9] transition-transform duration-700 ease-expo group-hover:translate-x-4">
                   <Rich text={project.title} />
                 </span>
               </span>

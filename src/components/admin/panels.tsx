@@ -13,7 +13,30 @@ export function HeroPanel() {
   const { content, patch } = useEditor();
   const { identity, hero } = content;
   return (
-    <Panel title="Abertura" description="A primeira tela do site: seu nome, o visor com fotos que se abre ao rolar e as informações do cabeçalho.">
+    <Panel title="Abertura" description="A primeira tela do site: a vinheta de entrada, o banner sobre fundo preto e o visor com fotos que se abre ao rolar.">
+      <Card title="Vinheta e banner">
+        <TextField
+          label="Texto da vinheta de entrada"
+          placeholder="Portfólio fotográfico"
+          value={hero.introTitle}
+          maxLength={60}
+          onChange={(introTitle) => patch("hero", { introTitle })}
+        />
+        <TextArea
+          label="Frase grande ao redor da foto"
+          hint={`${ITALIC_HINT}. Cada linha aparece como uma linha; a última fica do outro lado da foto.`}
+          rows={3}
+          maxLength={160}
+          value={hero.headline}
+          onChange={(headline) => patch("hero", { headline })}
+        />
+        <MediaField
+          label="Banner"
+          hint="Aparece no topo da tela inicial. Use uma imagem com fundo preto puro, como o banner do Wix."
+          value={hero.banner}
+          onChange={(banner) => patch("hero", { banner })}
+        />
+      </Card>
       <Card title="Identidade">
         <TextField label="Nome" value={identity.name} maxLength={80} onChange={(name) => patch("identity", { name })} />
         <div className="grid gap-5 sm:grid-cols-2">
@@ -62,7 +85,7 @@ export function ArchivePanel() {
   const { content, patch } = useEditor();
   const { archive } = content;
   return (
-    <Panel title="Arquivo" description="Uma película horizontal de fotos soltas, que avança conforme a pessoa rola a página. Clicar em uma foto abre o visualizador.">
+    <Panel title="Arquivo" description="As fotos em uma grade alinhada, entre a abertura e o Sobre. Nenhuma foto é cortada; clicar em uma delas abre o visualizador.">
       <Card>
         <Toggle label="Mostrar arquivo" checked={archive.enabled} onChange={(enabled) => patch("archive", { enabled })} />
         <TextField label="Título" value={archive.title} maxLength={60} onChange={(title) => patch("archive", { title })} />
